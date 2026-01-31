@@ -1,0 +1,645 @@
+<!DOCTYPE html>
+<!-- saved from url=(0078)file:///Users/maclenzilber/Downloads/nba-schedule/nba-schedule-deployable.html -->
+<html lang="en"><head><meta http-equiv="Content-Type" content="text/html; charset=UTF-8">
+  
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>NBA Schedule - Spoiler Free</title>
+  <link href="./NBA Schedule - Spoiler Free_files/css2" rel="stylesheet">
+  <style>
+    * {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+    }
+
+    body {
+      min-height: 100vh;
+      background: linear-gradient(135deg, #0f0f23 0%, #1a1a3e 50%, #0f0f23 100%);
+      font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+      color: #fff;
+    }
+
+    .header {
+      background: linear-gradient(180deg, rgba(23,64,139,0.9) 0%, rgba(15,15,35,0.95) 100%);
+      border-bottom: 3px solid #f26522;
+      padding: 24px 20px;
+      text-align: center;
+    }
+
+    .header-content {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 12px;
+      margin-bottom: 8px;
+    }
+
+    .logo {
+      width: 40px;
+      height: 40px;
+      background: #f26522;
+      border-radius: 50%;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 20px;
+    }
+
+    h1 {
+      font-size: 28px;
+      font-weight: 700;
+      letter-spacing: -0.5px;
+      text-shadow: 0 2px 4px rgba(0,0,0,0.3);
+    }
+
+    .subtitle {
+      font-size: 14px;
+      color: #8892b0;
+      font-weight: 500;
+    }
+
+    .date-nav {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 16px;
+      padding: 20px;
+      background: rgba(0,0,0,0.3);
+      flex-wrap: wrap;
+    }
+
+    .nav-btn {
+      background: rgba(255,255,255,0.1);
+      border: 1px solid rgba(255,255,255,0.2);
+      color: #fff;
+      padding: 10px 20px;
+      border-radius: 8px;
+      cursor: pointer;
+      font-size: 16px;
+      font-weight: 600;
+      transition: all 0.2s;
+    }
+
+    .nav-btn:hover {
+      background: rgba(255,255,255,0.2);
+    }
+
+    .date-display {
+      text-align: center;
+    }
+
+    .current-date {
+      font-size: 20px;
+      font-weight: 700;
+      color: #fff;
+    }
+
+    .today-btn {
+      background: transparent;
+      border: none;
+      color: #f26522;
+      font-size: 12px;
+      cursor: pointer;
+      margin-top: 4px;
+      text-decoration: underline;
+    }
+
+    .error-msg {
+      margin: 20px;
+      padding: 16px;
+      background: rgba(220,53,69,0.2);
+      border: 1px solid rgba(220,53,69,0.5);
+      border-radius: 8px;
+      color: #ff6b7a;
+      text-align: center;
+    }
+
+    .games-section {
+      padding: 20px 20px 40px;
+    }
+
+    .games-info {
+      font-size: 12px;
+      color: #8892b0;
+      text-align: center;
+      margin-bottom: 16px;
+    }
+
+    .loading {
+      text-align: center;
+      padding: 60px 20px;
+      color: #8892b0;
+    }
+
+    .loading .spinner {
+      font-size: 48px;
+      margin-bottom: 16px;
+      animation: spin 1s linear infinite;
+      display: inline-block;
+    }
+
+    @keyframes spin {
+      from { transform: rotate(0deg); }
+      to { transform: rotate(360deg); }
+    }
+
+    .empty-state {
+      text-align: center;
+      padding: 60px 20px;
+      color: #8892b0;
+    }
+
+    .empty-state .icon {
+      font-size: 48px;
+      margin-bottom: 16px;
+    }
+
+    .games-list {
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+      max-width: 600px;
+      margin: 0 auto;
+    }
+
+    .game-card {
+      background: linear-gradient(135deg, rgba(255,255,255,0.08) 0%, rgba(255,255,255,0.04) 100%);
+      border-radius: 16px;
+      padding: 20px;
+      border: 1px solid rgba(255,255,255,0.1);
+      transition: transform 0.2s, box-shadow 0.2s;
+    }
+
+    .game-card:hover {
+      transform: translateY(-2px);
+      box-shadow: 0 8px 25px rgba(0,0,0,0.3);
+    }
+
+    .teams-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 16px;
+    }
+
+    .team {
+      flex: 1;
+      text-align: center;
+    }
+
+    .team-name {
+      font-size: 18px;
+      font-weight: 700;
+      color: #fff;
+    }
+
+    .team-label {
+      font-size: 11px;
+      color: #8892b0;
+      text-transform: uppercase;
+      letter-spacing: 1px;
+      margin-top: 4px;
+    }
+
+    .vs-badge {
+      padding: 8px 16px;
+      background: rgba(255,255,255,0.1);
+      border-radius: 8px;
+      font-size: 14px;
+      font-weight: 700;
+      color: #f26522;
+    }
+
+    .game-info {
+      display: flex;
+      justify-content: center;
+      gap: 12px;
+      flex-wrap: wrap;
+    }
+
+    .info-badge {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      padding: 8px 16px;
+      border-radius: 20px;
+      font-size: 14px;
+      font-weight: 600;
+    }
+
+    .time-badge {
+      background: rgba(0,0,0,0.3);
+      color: #fff;
+    }
+
+    .channel-badge {
+      color: #fff;
+    }
+
+    .channel-espn { background: #D00; }
+    .channel-abc { background: #000; }
+    .channel-tnt { background: #E31837; }
+    .channel-nbatv { background: #17408B; }
+    .channel-nbc { background: #1E88E5; }
+    .channel-peacock { background: #000; }
+    .channel-leaguepass { background: #17408B; }
+    .channel-default { background: #17408B; }
+
+    .footer {
+      text-align: center;
+      padding: 20px;
+      border-top: 1px solid rgba(255,255,255,0.1);
+      color: #666;
+      font-size: 12px;
+    }
+
+    .footer p {
+      margin: 0 0 8px;
+    }
+
+    .footer p:last-child {
+      margin: 0;
+    }
+
+    .setup-notice {
+      background: rgba(242, 101, 34, 0.2);
+      border: 1px solid rgba(242, 101, 34, 0.5);
+      border-radius: 8px;
+      padding: 16px;
+      margin: 20px;
+      text-align: center;
+      color: #f26522;
+    }
+
+    .setup-notice a {
+      color: #fff;
+      text-decoration: underline;
+    }
+
+    @media (max-width: 480px) {
+      .date-nav {
+        gap: 10px;
+      }
+      
+      .nav-btn {
+        padding: 8px 14px;
+        font-size: 14px;
+      }
+      
+      .current-date {
+        font-size: 16px;
+      }
+      
+      .team-name {
+        font-size: 15px;
+      }
+    }
+  </style>
+</head>
+<body>
+  <div class="header">
+    <div class="header-content">
+      <div class="logo">🏀</div>
+      <h1>NBA Schedule</h1>
+    </div>
+    <p class="subtitle">Spoiler-Free Game Times &amp; Channels</p>
+  </div>
+
+  <div class="date-nav">
+    <button class="nav-btn" onclick="changeDate(-1)">← Prev</button>
+    <div class="date-display">
+      <div class="current-date" id="currentDate">Monday, February 2, 2026</div>
+      <button class="today-btn" id="todayBtn" onclick="goToToday()" style="display: block;">Go to Today</button>
+    </div>
+    <button class="nav-btn" onclick="changeDate(1)">Next →</button>
+  </div>
+
+  <div id="setupNotice" class="setup-notice" style="display: none;">
+    ⚠️ API not configured. See <a href="file:///Users/maclenzilber/Downloads/nba-schedule/nba-schedule-deployable.html#setup">setup instructions</a> below.
+  </div>
+
+  <div class="error-msg" id="errorMsg" style="display: none;"></div>
+
+  <div class="games-section">
+    <div class="games-info" id="gamesInfo">4 games scheduled</div>
+    <div id="gamesContainer"><div class="games-list">
+          <div class="game-card">
+            <div class="teams-row">
+              <div class="team">
+                <div class="team-name">New Orleans</div>
+                <div class="team-label">Away</div>
+              </div>
+              <div class="vs-badge">@</div>
+              <div class="team">
+                <div class="team-name">Charlotte</div>
+                <div class="team-label">Home</div>
+              </div>
+            </div>
+            <div class="game-info">
+              <div class="info-badge time-badge">
+                <span>🕐</span>
+                <span>4:00 PM PT</span>
+              </div>
+              <div class="info-badge channel-badge channel-leaguepass">
+                <span>📺</span>
+                <span>League Pass</span>
+              </div>
+            </div>
+          </div>
+        
+          <div class="game-card">
+            <div class="teams-row">
+              <div class="team">
+                <div class="team-name">Houston</div>
+                <div class="team-label">Away</div>
+              </div>
+              <div class="vs-badge">@</div>
+              <div class="team">
+                <div class="team-name">Indiana</div>
+                <div class="team-label">Home</div>
+              </div>
+            </div>
+            <div class="game-info">
+              <div class="info-badge time-badge">
+                <span>🕐</span>
+                <span>4:00 PM PT</span>
+              </div>
+              <div class="info-badge channel-badge channel-leaguepass">
+                <span>📺</span>
+                <span>League Pass</span>
+              </div>
+            </div>
+          </div>
+        
+          <div class="game-card">
+            <div class="teams-row">
+              <div class="team">
+                <div class="team-name">Minnesota</div>
+                <div class="team-label">Away</div>
+              </div>
+              <div class="vs-badge">@</div>
+              <div class="team">
+                <div class="team-name">Memphis</div>
+                <div class="team-label">Home</div>
+              </div>
+            </div>
+            <div class="game-info">
+              <div class="info-badge time-badge">
+                <span>🕐</span>
+                <span>4:30 PM PT</span>
+              </div>
+              <div class="info-badge channel-badge channel-peacock">
+                <span>📺</span>
+                <span>Peacock</span>
+              </div>
+            </div>
+          </div>
+        
+          <div class="game-card">
+            <div class="teams-row">
+              <div class="team">
+                <div class="team-name">Philadelphia</div>
+                <div class="team-label">Away</div>
+              </div>
+              <div class="vs-badge">@</div>
+              <div class="team">
+                <div class="team-name">LA</div>
+                <div class="team-label">Home</div>
+              </div>
+            </div>
+            <div class="game-info">
+              <div class="info-badge time-badge">
+                <span>🕐</span>
+                <span>7:00 PM PT</span>
+              </div>
+              <div class="info-badge channel-badge channel-peacock">
+                <span>📺</span>
+                <span>Peacock</span>
+              </div>
+            </div>
+          </div>
+        </div></div>
+  </div>
+
+  <div class="footer">
+    <p>🔒 Spoiler-free by design — no scores shown</p>
+    <p>All times in Pacific Time (PT)</p>
+  </div>
+
+  <script>
+    // ============================================================
+    // CONFIGURATION - Update this URL after deploying your worker
+    // ============================================================
+    const API_URL = 'https://nbaschedule.maczilber.workers.dev';
+    // ============================================================
+
+    let selectedDate = new Date();
+
+    function formatDate(date) {
+      return date.toLocaleDateString('en-US', { 
+        weekday: 'long', 
+        month: 'long', 
+        day: 'numeric', 
+        year: 'numeric' 
+      });
+    }
+
+    function getDateString(date) {
+      const year = date.getFullYear();
+      const month = String(date.getMonth() + 1).padStart(2, '0');
+      const day = String(date.getDate()).padStart(2, '0');
+      return `${year}${month}${day}`;
+    }
+
+    function isSameDay(d1, d2) {
+      return getDateString(d1) === getDateString(d2);
+    }
+
+    function updateDateDisplay() {
+      document.getElementById('currentDate').textContent = formatDate(selectedDate);
+      document.getElementById('todayBtn').style.display = isSameDay(selectedDate, new Date()) ? 'none' : 'block';
+    }
+
+    function changeDate(days) {
+      selectedDate.setDate(selectedDate.getDate() + days);
+      updateDateDisplay();
+      fetchSchedule();
+    }
+
+    function goToToday() {
+      selectedDate = new Date();
+      updateDateDisplay();
+      fetchSchedule();
+    }
+
+    function convertEasternToPacific(timeStr) {
+      if (!timeStr || timeStr === 'TBD') return 'TBD';
+      const match = timeStr.match(/(\d{1,2}):(\d{2})\s*(AM|PM)/i);
+      if (!match) return timeStr;
+      
+      let hours = parseInt(match[1]);
+      const minutes = match[2];
+      const period = match[3].toUpperCase();
+      
+      if (period === 'PM' && hours !== 12) hours += 12;
+      if (period === 'AM' && hours === 12) hours = 0;
+      
+      hours -= 3;
+      if (hours < 0) hours += 24;
+      
+      let newPeriod = hours >= 12 ? 'PM' : 'AM';
+      let displayHours = hours % 12;
+      if (displayHours === 0) displayHours = 12;
+      
+      return `${displayHours}:${minutes} ${newPeriod} PT`;
+    }
+
+    function getChannelClass(channel) {
+      if (!channel) return 'channel-leaguepass';
+      const ch = channel.toUpperCase();
+      if (ch.includes('ESPN')) return 'channel-espn';
+      if (ch.includes('ABC')) return 'channel-abc';
+      if (ch.includes('TNT')) return 'channel-tnt';
+      if (ch.includes('NBA TV')) return 'channel-nbatv';
+      if (ch.includes('PEACOCK')) return 'channel-peacock';
+      if (ch.includes('NBC')) return 'channel-nbc';
+      if (ch.includes('LEAGUE PASS')) return 'channel-leaguepass';
+      return 'channel-default';
+    }
+
+    function renderGames(games) {
+      const container = document.getElementById('gamesContainer');
+      const info = document.getElementById('gamesInfo');
+      
+      if (!games || games.length === 0) {
+        container.innerHTML = `
+          <div class="empty-state">
+            <div class="icon">🏀</div>
+            <p>No games scheduled for this date</p>
+          </div>
+        `;
+        info.textContent = '';
+        return;
+      }
+
+      info.textContent = `${games.length} game${games.length !== 1 ? 's' : ''} scheduled`;
+      
+      container.innerHTML = '<div class="games-list">' + games.map(game => {
+        const pacificTime = convertEasternToPacific(game.time);
+        const channelClass = getChannelClass(game.channel);
+        const channelDisplay = game.channel || 'League Pass';
+        
+        return `
+          <div class="game-card">
+            <div class="teams-row">
+              <div class="team">
+                <div class="team-name">${game.away}</div>
+                <div class="team-label">Away</div>
+              </div>
+              <div class="vs-badge">@</div>
+              <div class="team">
+                <div class="team-name">${game.home}</div>
+                <div class="team-label">Home</div>
+              </div>
+            </div>
+            <div class="game-info">
+              <div class="info-badge time-badge">
+                <span>🕐</span>
+                <span>${pacificTime}</span>
+              </div>
+              <div class="info-badge channel-badge ${channelClass}">
+                <span>📺</span>
+                <span>${channelDisplay}</span>
+              </div>
+            </div>
+          </div>
+        `;
+      }).join('') + '</div>';
+    }
+
+    function showLoading() {
+      document.getElementById('gamesContainer').innerHTML = `
+        <div class="loading">
+          <div class="spinner">🏀</div>
+          <p>Loading schedule...</p>
+        </div>
+      `;
+      document.getElementById('gamesInfo').textContent = '';
+      document.getElementById('errorMsg').style.display = 'none';
+    }
+
+    function showError(message) {
+      document.getElementById('errorMsg').textContent = message;
+      document.getElementById('errorMsg').style.display = 'block';
+      document.getElementById('gamesContainer').innerHTML = `
+        <div class="empty-state">
+          <div class="icon">😕</div>
+          <p>Could not load schedule</p>
+        </div>
+      `;
+    }
+
+    async function fetchSchedule() {
+      // Check if API URL is configured
+      if (API_URL.includes('YOUR-SUBDOMAIN')) {
+        document.getElementById('setupNotice').style.display = 'block';
+        document.getElementById('gamesContainer').innerHTML = `
+          <div class="empty-state">
+            <div class="icon">⚙️</div>
+            <p>Please configure the API URL to use this app</p>
+          </div>
+        `;
+        return;
+      }
+
+      showLoading();
+      
+      const dateStr = getDateString(selectedDate);
+      
+      try {
+        const response = await fetch(`${API_URL}?date=${dateStr}`);
+        
+        if (!response.ok) {
+          throw new Error(`API returned status ${response.status}`);
+        }
+        
+        const data = await response.json();
+        
+        if (data.error) {
+          throw new Error(data.error);
+        }
+        
+        renderGames(data.games);
+      } catch (err) {
+        console.error('Error fetching schedule:', err);
+        showError('Failed to load schedule. Please try again.');
+      }
+    }
+
+    // Initialize
+    updateDateDisplay();
+    fetchSchedule();
+  </script>
+
+  <!-- Setup Instructions (hidden by default, shows if API not configured) -->
+  <div id="setup" style="max-width: 800px; margin: 40px auto; padding: 20px; display: none;">
+    <h2 style="color: #f26522; margin-bottom: 16px;">Setup Instructions</h2>
+    <ol style="color: #8892b0; line-height: 1.8;">
+      <li>Go to <a href="https://workers.cloudflare.com/" style="color: #fff;">workers.cloudflare.com</a> and sign up (free)</li>
+      <li>Create a new Worker</li>
+      <li>Paste the worker code from <code>nba-schedule-worker.js</code></li>
+      <li>Deploy and copy your worker URL</li>
+      <li>Update the <code>API_URL</code> in this HTML file</li>
+      <li>Host this HTML anywhere (GitHub Pages, Netlify, etc.)</li>
+    </ol>
+  </div>
+
+  <script>
+    // Show setup instructions if API not configured
+    if (API_URL.includes('YOUR-SUBDOMAIN')) {
+      document.getElementById('setup').style.display = 'block';
+    }
+  </script>
+
+
+</body></html>
